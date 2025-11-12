@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Card Reward Selector Demo</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+margin: 0;
+padding: 20px;
+max-width: 480px;
+margin-left: auto;
+margin-right: auto;
+background-color: #f5f5f5;
+}
+h2, h3, h4 {
+text-align: center;
+}
+.card-list, .selected-cards {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+margin-bottom: 20px;
+}
+.card {
+display: inline-block;
+border: 1px solid #ccc;
+border-radius: 10px;
+padding: 10px 15px;
+margin: 5px;
+cursor: pointer;
+background-color: #fff;
+transition: background 0.2s;
+}
+.card:hover { background-color: #e0f7fa; }
+.selected-card {
+display: flex;
+align-items: center;
+background-color: #c8e6c9;
+padding: 8px 12px;
+border-radius: 8px;
+margin: 5px;
+}
+.selected-card button {
+margin-left: 10px;
+padding: 2px 6px;
+border: none;
+border-radius: 4px;
+background-color: #f44336;
+color: #fff;
+cursor: pointer;
+}
+button, select, input {
+font-size: 16px;
+}
+input, select {
+width: 100%;
+padding: 10px;
+margin-bottom: 15px;
+border-radius: 8px;
+border: 1px solid #ccc;
+}
+#result {
+text-align: center;
+font-size: 18px;
+font-weight: bold;
+margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h2>Credit Card Reward Selector</h2>
+
+<h3>Step 1: Select Your Cards</h3>
+<div class="card-list" id="cardList"></div>
+
+<h4>Selected Cards:</h4>
+<div class="selected-cards" id="selectedCards"></div>
+
+<h3>Step 2: Select Purchase Type</h3>
+<select id="purchaseType">
+<option value="groceries">Groceries</option>
+<option value="gas">Gas</option>
+<option value="dining">Dining</option>
+<option value="travel">Travel</option>
+<option value="other">Other</option>
+</select>
+
+<h3>Step 3: Enter Amount</h3>
+<input type="number" id="amount" placeholder="Purchase Amount" />
+
+<button onclick="calculateBestCard()">Calculate Best Card</button>
+
+<div id="result"></div>
+
+<script>
+// Predefined cards and rewards (update your researched data here)
+const cards = {
+'Chase Freedom': { groceries: 5, gas: 3, dining: 1, travel: 1, other: 1, credit: 0 },
+'Citi Double Cash': { groceries: 2, gas: 2, dining: 2, travel: 2, other: 2, credit: 0 },
+'Amex Gold': { groceries: 4, gas: 1, dining: 4, travel: 3, other: 1, credit: 0 },
+'Discover It': { groceries: 1, gas: 1, dining: 2, travel: 1, other: 1, credit: 50 }
+};
+
+let selectedCards = [];
+
+function renderCardList() {
+const div = document.getElementById('cardList');
+div.innerHTML = '';
+Object.keys(cards).forEach(cardName => {
+const cardDiv = document.createElement('div');
+cardDiv.className = 'card';
+cardDiv.innerText = `+ ${cardName}`;
+cardDiv.onclick = () => addCard(cardName);
+div.appendChild(cardDiv);
+});
+}
+
+function addCard(cardName) {
+if (!selectedCards.includes(cardName)) {
+selectedCards.push(cardName);
+renderSelectedCards();
+}
+}
+
+function removeCard(cardName) {
+selectedCards = selectedCards.filter(c => c !== cardName);
+renderSelectedCards();
+}
+
+function renderSelectedCards() {
+const div = document.getElementById('selectedCards');
+div.innerHTML = '';
+selectedCards.forEach(card => {
+const cardDiv = document.createElement('div');
+cardDiv.className = 'selected-card';
+cardDiv.innerText = card;
+const removeBtn = document.createElement('button');
+removeBtn.innerText = '×';
+removeBtn.onclick = () => removeCard(card);
+cardDiv.appendChild(removeBtn);
+div.appendChild(cardDiv);
+});
+}
+
+function calculateBestCard() {
+const purchaseType = document.getElementById('purchaseType').value;
+const amount = parseFloat(document.getElementById('amount').value);
+if (isNaN(amount) || selectedCards.length === 0) {
+alert('Please select cards and enter a valid amount.');
+return;
+}
+
+let bestCard = '';
+let maxReward = -Infinity;
+
+selectedCards.forEach(card => {
+const rewardPercent = cards[card][purchaseType] || 0;
+const fixedCredit = cards[card].credit || 0;
+const totalReward = amount * (rewardPercent / 100) + fixedCredit;
+if (totalReward > maxReward) {
+maxReward = totalReward;
+bestCard = card;
+}
+});
+
+document.getElementById('result').innerText = `${bestCard} gives the highest reward: $${maxReward.toFixed(2)}`;
+}
+
+renderCardList();
+</script>
+
+</body>
+</html>
+
